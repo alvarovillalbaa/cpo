@@ -48,3 +48,5 @@ CPO draws on reflective feedback and complementary candidates from GEPA, attempt
 The alternative-controls fixture adds demonstrations to CPO and field-aware GEPA. CPO matched GEPA's 162 of 162 exact passes and spent 288 search calls against GEPA's 298, below the 10% savings gate. The same fixture compares scored instruction history and a fixed grid of instruction and demonstration combinations. [Protocol and results](docs/alternative-controls.md)
 
 In a six-seed follow-up, the precomputed opening with two examples per later reflection cleared the fixture gate against field-aware GEPA under both scripted proposers. When the proposer required an observed error before repairing a field, CPO passed 324 of 324 holdout cases using 567 search calls. GEPA passed 314 using 641. One-example feedback lost matched critical cases at the tighter cap. Live performance remains unverified. [Feedback budget study](docs/feedback-budget.md)
+
+[References](REFERENCES.md) · [Sources](SOURCES.md) · [Evidence limits](GAPS.md)
