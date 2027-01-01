@@ -4,9 +4,38 @@
 > **Project family:** [AI Research & Evaluation](https://github.com/alvarovillalbaa#ai-research-and-evaluation) · **Area:** Prompt optimization
 <!-- project-family:end -->
 
-Continuous Prompt Optimization (CPO) searches for a better prompt under a fixed evaluation budget. Each cycle uses training traces to propose edits, races candidates on validation, and qualifies the selected challenger against the incumbent on a separate holdout. The cycle preserves the incumbent when its challenger loses a matched critical case, regresses on a task family, or misses the minimum gain.
+**Would you ship an 8/9 prompt if the previous one scored 5/9?**
 
-## Run
+[Watch the 30-second walkthrough](docs/launch/demo.mp4) · [Interactive replay](docs/launch/index.html) · [Five workflows](docs/launch/use-cases.md) · [Contributing](CONTRIBUTING.md)
+
+[![CPO keeps the current prompt after an improvement from five to eight passes loses one protected ticket](docs/launch/preview.png)](docs/launch/demo.mp4)
+
+The rewrite misses a disputed charge that the previous prompt handled correctly. In this example, **one protected regression blocks the release**.
+
+Continuous Prompt Optimization (CPO) searches for a better prompt under a fixed evaluation budget. It proposes edits from training traces, compares them on validation examples and qualifies the winner against the current prompt on a separate holdout.
+
+| Synthetic ticket replay | Exact passes | Decision |
+| --- | ---: | --- |
+| Current prompt | 5 / 9 | Baseline |
+| Broad match | 8 / 9 | Keep current. A critical case failed. |
+| Priority queues | 7 / 9 | Keep current. The Returns group regressed. |
+| Guarded route | 7 / 9 | Promote if the required gain is at most two. |
+
+### Try it offline
+
+Download [the HTML replay](docs/launch/index.html) with **Download raw file** and open it locally. Try each prompt, change the call budget and inspect a ticket. It replays 18 decisions from the real Python optimizer with scripted feedback. No account, model, API key or network connection is needed.
+
+From the checkout on Python 3.10+, reproduce the example in one command.
+
+```sh
+python -m benchmarks.qualification_walkthrough
+```
+
+The example spends nine search calls and 18 holdout calls. To try the passing path, append `--variant guarded`. To install the core package in an active virtual environment, run `python -m pip install .`. The core has no runtime dependencies.
+
+[Example source](benchmarks/qualification_walkthrough.py) · [Qualification rule](cpo/cycle.py) · [MIT license for original code](LICENSE) · [Dataset notices](CONTRIBUTING.md#licenses-and-data)
+
+## Run the research benchmarks
 
 ```sh
 python -m pip install .

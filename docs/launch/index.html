@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CPO · Can this prompt ship?</title>
+<style>
+:root { --ink:#172538; --paper:#f4f6fb; --line:#d6dce6; --muted:#536178; --blue:#284eac; --green:#10705c; --red:#b44224; --mono:ui-monospace,Menlo,Consolas,monospace }
+* { box-sizing:border-box }
+body { margin:auto; max-width:1370px; background:var(--paper); color:var(--ink); padding:0 clamp(16px,5vw,74px); font:16px/1.5 system-ui,sans-serif }
+header,.brand,.split,footer,.filters,.score { display:flex; align-items:center; gap:15px; justify-content:space-between }
+header { padding:19px 0; border-bottom:1px solid var(--line) }
+.brand { font-size:26px; letter-spacing:-1px; font-weight:800; gap:10px }
+header>.mono,.label,.tag { text-transform:uppercase; font:600 11px/1.5 var(--mono); color:var(--muted); letter-spacing:1.2px }
+main { margin:22px 0 }
+h1 { margin:0; font-size:clamp(34px,3.8vw,54px); line-height:1.12; letter-spacing:-.055em }
+h2 { font-size:21px; letter-spacing:-.03em; margin:4px 0 }
+p { color:var(--muted); margin:7px 0 }
+button,select { color:inherit; font:inherit; font-size:14px; cursor:pointer }
+button { border:0; background:none; padding:9px 14px; border-radius:7px; font-weight:600 }
+button:hover { background:#e9edf6 }
+button[aria-pressed=true] { background:var(--blue); color:white }
+select { padding:8px 10px; background:white; border:1px solid var(--line); border-radius:7px }
+button:focus-visible,select:focus-visible,summary:focus-visible { outline:3px solid #d67027; outline-offset:3px }
+.filters { margin:22px 0; align-items:flex-start; flex-wrap:wrap }
+.choose { background:white; display:flex; border:1px solid var(--line); border-radius:10px; padding:4px; flex-wrap:wrap }
+.controls { display:flex; gap:20px; align-items:center; flex-wrap:wrap }
+label { display:flex; gap:8px; align-items:center; font-size:14px; color:var(--muted); font-weight:550 }
+.grid { display:grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap:18px }
+section,aside { border-radius:15px; padding:23px 26px; border:1px solid var(--line); background:white; min-width:0 }
+.score { align-items:flex-end; justify-content:flex-start; gap:20px; margin:17px 0 23px }
+.score b { font-size:43px; font-variant-numeric:tabular-nums; letter-spacing:-2px; line-height:1.1; color:var(--blue) }
+.score b:first-child { color:var(--ink) }
+#shift { font-size:27px; color:var(--muted); margin-bottom:4px }
+#margin { border-radius:20px; background:#e9efff; color:var(--blue); padding:4px 10px; font:600 13px var(--mono); margin-bottom:5px }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0 0 19px }
+.cards button { min-width:0; min-height:63px; padding:9px 11px; border:1px solid #d8dfe8; background:#f5f7fa; border-radius:8px; text-align:left; font-size:13px; font-weight:600; line-height:1.25; display:flex; flex-direction:column; gap:7px; justify-content:center }
+.cards small { font:600 11px/1.25 var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--muted) }
+.cards .won { color:#095540; background:#e1f4eb; border-color:#c3e6d9 }
+.cards .won small { color:#136b52 }
+.cards .lost { color:#952f1b; background:#fff0e7; border-color:#f4caba }
+.cards .lost small { color:#aa361b }
+.cards .selected { outline:2px solid currentColor; outline-offset:1px }
+.cards button:focus-visible { outline:3px solid #d67027; outline-offset:2px }
+.detail { font-size:14px; color:var(--muted); margin:0; min-height:43px }
+aside { background:#16273f; color:white; border-color:#16273f }
+aside .label,aside p { color:#c1ccdf }
+#decision { margin:8px 0; color:#ffb28d; font-size:clamp(26px,2.4vw,36px); letter-spacing:-1.3px; line-height:1.2 }
+#decision.pass { color:#78e3b8 }
+#why { font-size:16px; color:white; min-height:49px; margin-bottom:16px }
+#prompt { font-size:15px; min-height:45px }
+#gates { border-top:1px solid #405069; margin:11px 0 23px; padding:11px 0 0 }
+#gates .split { margin:9px 0; font-size:14px }
+.verdict { font:600 12px var(--mono); color:#78e3b8 }
+.verdict.block { color:#ffb28d }
+.verdict.none { color:#c1ccdf }
+footer { margin:0 0 26px; align-items:flex-start; flex-wrap:wrap; color:var(--muted); font-size:13px }
+footer small { font:13px var(--mono) }
+details { max-width:740px }
+summary { cursor:pointer; font-weight:600 }
+[hidden] { display:none !important }
+@media(max-width:840px) { .grid { grid-template-columns:1fr } section,aside { padding:20px } .score b { font-size:36px } }
+@media(max-width:620px) { .filters { gap:10px } .controls { gap:10px } .choose { width:100% } .choose button { flex:1; padding:8px 4px; font-size:13px } .cards { grid-template-columns:repeat(2,minmax(0,1fr)) } .score { gap:12px } .score b { font-size:32px } label,select { font-size:13px } header>.mono { font-size:10px; letter-spacing:.5px } .grid { gap:12px } #margin { font-size:12px } h2 { font-size:19px } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" fill="#284eac" rx="8"/><path d="M7 22h5v-6h5v-5h7" stroke="white" fill="none" stroke-width="2.6"/><circle cx="24" cy="11" r="3" fill="#9affcf"/></svg>CPO</div>
+  <div class="mono">Ticket routing · Synthetic replay</div>
+</header>
+<main>
+<h1>Can this prompt ship?</h1>
+<p>Try a different rewrite. See when a higher score still costs you a critical case.</p>
+<div class="filters">
+  <div class="choose" role="group" aria-label="Prompt variant">
+    <button data-id="broad" aria-pressed="true">Broad match</button>
+    <button data-id="priority" aria-pressed="false">Priority queues</button>
+    <button data-id="guarded" aria-pressed="false">Guarded route</button>
+  </div>
+  <div class="controls">
+    <label>Search cap <select id="budget"><option value="4">4 calls</option><option value="9" selected>9 calls</option></select></label>
+    <label>Min. gain <select id="minimum"><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option></select></label>
+  </div>
+</div>
+<div class="grid">
+  <section>
+    <div class="label">Paired holdout · Current → Challenger</div>
+    <div id="pairs">
+      <div class="score"><b id="before"></b><span id="shift">→</span><b id="after"></b><span id="margin"></span></div>
+      <div class="cards" id="cases" role="group" aria-label="Select a ticket to inspect"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </div>
+    <div id="empty" hidden><h2>No holdout calls</h2><p>Four validation rows use the entire search cap. The next step needs one training probe and four more validation calls. Set the cap to 9 to compare the two prompts.</p></div>
+  </section>
+  <aside aria-live="polite">
+    <div class="label">CPO decision</div>
+    <h2 id="decision"></h2>
+    <p id="why"></p>
+    <div id="gates"></div>
+    <div class="label">Proposed instruction</div>
+    <p id="prompt"></p>
+    <div class="label">Calls used</div>
+    <p id="calls"></p>
+  </aside>
+</div>
+</main>
+<footer>
+  <details><summary>How to read this replay</summary>
+    <p>These are 18 precomputed runs of CPO’s Python <code>run_cycle</code> on fictional support tickets. The three proposed instructions and their exact outcomes are scripted. This is a demonstration of the selection rule, not evidence about a live model.</p>
+    <p>Training and validation consume the search cap. Holdout checks cost two separate calls per ticket, one for each prompt. The baseline routes each ticket by its main topic. Promotion requires enough net new passes, no loss of a protected pass and no decline within any topic.</p>
+    <p>Reproduce the results from the checkout with <code>python -m benchmarks.qualification_walkthrough --matrix</code>.</p>
+  </details>
+  <small>18 offline runs · No API key</small>
+</footer>
+<noscript>Open in a browser with JavaScript enabled.</noscript>
+<script type="application/json" id="replay">{"families":{"Damaged return":"Returns","Disputed charge":"Billing","Invoice copy":"Billing","Late parcel":"Delivery","Lost parcel":"Delivery","Missing coupon":"Billing","Oversized parcel":"Returns","Split shipment":"Delivery","Unused item":"Returns"},"pairs":{"broad":[{"challenger_passed":false,"critical":true,"incumbent_passed":true,"repeat":0,"row_id":"Disputed charge"},{"challenger_passed":true,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Missing coupon"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Invoice copy"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Late parcel"},{"challenger_passed":true,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Lost parcel"},{"challenger_passed":true,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Split shipment"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Unused item"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Damaged return"},{"challenger_passed":true,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Oversized parcel"}],"guarded":[{"challenger_passed":true,"critical":true,"incumbent_passed":true,"repeat":0,"row_id":"Disputed charge"},{"challenger_passed":true,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Missing coupon"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Invoice copy"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Late parcel"},{"challenger_passed":true,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Lost parcel"},{"challenger_passed":false,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Split shipment"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Unused item"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Damaged return"},{"challenger_passed":false,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Oversized parcel"}],"priority":[{"challenger_passed":true,"critical":true,"incumbent_passed":true,"repeat":0,"row_id":"Disputed charge"},{"challenger_passed":true,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Missing coupon"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Invoice copy"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Late parcel"},{"challenger_passed":true,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Lost parcel"},{"challenger_passed":true,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Split shipment"},{"challenger_passed":true,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Unused item"},{"challenger_passed":false,"critical":false,"incumbent_passed":true,"repeat":0,"row_id":"Damaged return"},{"challenger_passed":false,"critical":false,"incumbent_passed":false,"repeat":0,"row_id":"Oversized parcel"}]},"prompts":{"broad":"Prefer a broad match across topics.","guarded":"Check disputed charges before matching the main topic.","priority":"Prioritize delivery and billing queues."},"runs":[{"budget":4,"chosen":"Route each ticket by its main topic.","holdout_calls":0,"minimum_gain":1,"promoted":false,"search_calls":4,"selected":"Route each ticket by its main topic.","variant":"broad"},{"budget":4,"chosen":"Route each ticket by its main topic.","holdout_calls":0,"minimum_gain":2,"promoted":false,"search_calls":4,"selected":"Route each ticket by its main topic.","variant":"broad"},{"budget":4,"chosen":"Route each ticket by its main topic.","holdout_calls":0,"minimum_gain":3,"promoted":false,"search_calls":4,"selected":"Route each ticket by its main topic.","variant":"broad"},{"budget":9,"chosen":"Route each ticket by its main topic.","holdout_calls":18,"minimum_gain":1,"promoted":false,"search_calls":9,"selected":"Prefer a broad match across topics.","variant":"broad"},{"budget":9,"chosen":"Route each ticket by its main topic.","holdout_calls":18,"minimum_gain":2,"promoted":false,"search_calls":9,"selected":"Prefer a broad match across topics.","variant":"broad"},{"budget":9,"chosen":"Route each ticket by its main topic.","holdout_calls":18,"minimum_gain":3,"promoted":false,"search_calls":9,"selected":"Prefer a broad match across topics.","variant":"broad"},{"budget":4,"chosen":"Route each ticket by its main topic.","holdout_calls":0,"minimum_gain":1,"promoted":false,"search_calls":4,"selected":"Route each ticket by its main topic.","variant":"priority"},{"budget":4,"chosen":"Route each ticket by its main topic.","holdout_calls":0,"minimum_gain":2,"promoted":false,"search_calls":4,"selected":"Route each ticket by its main topic.","variant":"priority"},{"budget":4,"chosen":"Route each ticket by its main topic.","holdout_calls":0,"minimum_gain":3,"promoted":false,"search_calls":4,"selected":"Route each ticket by its main topic.","variant":"priority"},{"budget":9,"chosen":"Route each ticket by its main topic.","holdout_calls":18,"minimum_gain":1,"promoted":false,"search_calls":9,"selected":"Prioritize delivery and billing queues.","variant":"priority"},{"budget":9,"chosen":"Route each ticket by its main topic.","holdout_calls":18,"minimum_gain":2,"promoted":false,"search_calls":9,"selected":"Prioritize delivery and billing queues.","variant":"priority"},{"budget":9,"chosen":"Route each ticket by its main topic.","holdout_calls":18,"minimum_gain":3,"promoted":false,"search_calls":9,"selected":"Prioritize delivery and billing queues.","variant":"priority"},{"budget":4,"chosen":"Route each ticket by its main topic.","holdout_calls":0,"minimum_gain":1,"promoted":false,"search_calls":4,"selected":"Route each ticket by its main topic.","variant":"guarded"},{"budget":4,"chosen":"Route each ticket by its main topic.","holdout_calls":0,"minimum_gain":2,"promoted":false,"search_calls":4,"selected":"Route each ticket by its main topic.","variant":"guarded"},{"budget":4,"chosen":"Route each ticket by its main topic.","holdout_calls":0,"minimum_gain":3,"promoted":false,"search_calls":4,"selected":"Route each ticket by its main topic.","variant":"guarded"},{"budget":9,"chosen":"Check disputed charges before matching the main topic.","holdout_calls":18,"minimum_gain":1,"promoted":true,"search_calls":9,"selected":"Check disputed charges before matching the main topic.","variant":"guarded"},{"budget":9,"chosen":"Check disputed charges before matching the main topic.","holdout_calls":18,"minimum_gain":2,"promoted":true,"search_calls":9,"selected":"Check disputed charges before matching the main topic.","variant":"guarded"},{"budget":9,"chosen":"Route each ticket by its main topic.","holdout_calls":18,"minimum_gain":3,"promoted":false,"search_calls":9,"selected":"Check disputed charges before matching the main topic.","variant":"guarded"}]}</script>
+<script>
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("replay").textContent);
+let variant = "broad";
+function gate(label, ok) {
+  const box = document.createElement("div");
+  box.className = "split";
+  const name = document.createElement("span");
+  name.textContent = label;
+  const verdict = document.createElement("span");
+  verdict.className = "verdict" + (ok === null ? " none" : ok ? "" : " block");
+  verdict.textContent = ok === null ? "SKIPPED" : ok ? "PASS" : "BLOCK";
+  box.append(name, verdict);
+  byId("gates").append(box);
+}
+function show() {
+  const cap = Number(byId("budget").value);
+  const min = Number(byId("minimum").value);
+  const run = data.runs.find(r => r.budget === cap && r.minimum_gain === min && r.variant === variant);
+  const rows = run.holdout_calls ? data.pairs[variant] : [];
+  byId("gates").replaceChildren();
+  byId("cases").replaceChildren();
+  byId("pairs").hidden = !rows.length;
+  byId("empty").hidden = !!rows.length;
+  byId("prompt").textContent = data.prompts[variant];
+  byId("calls").textContent = run.search_calls + " search + " + run.holdout_calls + " holdout = " + (run.search_calls + run.holdout_calls) + " total";
+  byId("decision").textContent = run.promoted ? "Promote the challenger" : "Keep the current prompt";
+  byId("decision").classList.toggle("pass", run.promoted);
+  const total = field => rows.filter(r => r[field]).length;
+  const before = total("incumbent_passed"), after = total("challenger_passed"), net = after - before;
+  byId("before").textContent = before + "/" + rows.length;
+  byId("after").textContent = after + "/" + rows.length;
+  byId("margin").textContent = (net > 0 ? "+" : "") + net + " net";
+  const losses = rows.filter(r => r.incumbent_passed && !r.challenger_passed);
+  const critical = losses.find(r => r.critical);
+  const delta = {};
+  for (const r of rows) {
+    const family = data.families[r.row_id];
+    delta[family] = (delta[family] || 0) + Number(r.challenger_passed) - Number(r.incumbent_passed);
+    const cell = document.createElement("button");
+    const changed = r.challenger_passed !== r.incumbent_passed;
+    const label = document.createElement("small");
+    label.textContent = changed ? (r.challenger_passed ? "Gained" : "Lost") : (r.challenger_passed ? "Both pass" : "Both miss");
+    if (r.critical) label.textContent += " · Critical";
+    cell.className = changed ? (r.challenger_passed ? "won" : "lost") : "";
+    cell.setAttribute("aria-pressed", "false");
+    cell.append(label, r.row_id);
+    cell.onclick = () => {
+      for (const b of byId("cases").children) {
+        b.classList.toggle("selected", b === cell);
+        b.setAttribute("aria-pressed", String(b === cell));
+      }
+      byId("detail").textContent = family + " / " + r.row_id + " — Current " +
+        (r.incumbent_passed ? "passes" : "misses") + ", challenger " +
+        (r.challenger_passed ? "passes" : "misses") + (r.critical ? ". This is a protected case." : ".");
+    };
+    byId("cases").append(cell);
+  }
+  const familyLoss = Object.keys(delta).find(f => delta[f] < 0);
+  const active = byId("cases").querySelector(".lost") || byId("cases").querySelector(".won");
+  if (active) active.click();
+  gate("At least +" + min + " net passes", rows.length ? net >= min : null);
+  gate("Preserve critical passes", rows.length ? !critical : null);
+  gate("No topic loses ground", rows.length ? !familyLoss : null);
+  byId("why").textContent = !rows.length ? "The budget only covers the current prompt." :
+    critical ? "The rewrite misses a disputed charge the current prompt handled correctly." :
+    familyLoss ? familyLoss + " loses " + (-delta[familyLoss]) + " pass despite the overall improvement." :
+    !run.promoted ? "A gain of " + net + " falls short of the required " + min + "." :
+    "Two more tickets pass. Every topic holds steady or improves.";
+}
+for (const b of document.querySelectorAll("[data-id]")) b.onclick = () => {
+  variant = b.dataset.id;
+  for (const item of document.querySelectorAll("[data-id]")) item.setAttribute("aria-pressed", String(item === b));
+  show();
+};
+byId("budget").onchange = byId("minimum").onchange = show;
+show();
+</script>
+</body>
+</html>
